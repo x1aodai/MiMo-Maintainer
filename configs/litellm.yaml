@@ -1,0 +1,9 @@
+model_list:
+  - model_name: xiaomi-mimo
+    litellm_params:
+      model: xiaomi_mimo/mimo-v2-flash
+      api_key: os.environ/XIAOMI_MIMO_API_KEY
+
+litellm_settings:
+  drop_params: true
+  set_verbose: false

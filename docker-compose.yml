@@ -1,0 +1,48 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    env_file: .env
+    environment:
+      WORKSPACE_DIR: /app/.mimo-workspace
+      ARTIFACTS_DIR: /app/.mimo-workspace/artifacts
+      SANDBOX_HOST_WORKSPACE_DIR: ${PWD}/.mimo-workspace
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./.mimo-workspace:/app/.mimo-workspace
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - redis
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+  worker:
+    build:
+      context: ./backend
+    env_file: .env
+    environment:
+      WORKSPACE_DIR: /app/.mimo-workspace
+      ARTIFACTS_DIR: /app/.mimo-workspace/artifacts
+      SANDBOX_HOST_WORKSPACE_DIR: ${PWD}/.mimo-workspace
+    volumes:
+      - ./.mimo-workspace:/app/.mimo-workspace
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - redis
+      - backend
+    command: celery -A app.worker.celery_app.celery_app worker --loglevel=info
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
