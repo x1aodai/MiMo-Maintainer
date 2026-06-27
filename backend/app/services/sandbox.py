@@ -2,8 +2,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+
 import docker
 import requests
+
 from ..config import get_settings
 from .repo_analyzer import RepoAnalysis
 
@@ -22,9 +24,7 @@ class TestRunResult:
 
     @property
     def combined_output(self) -> str:
-        return "\n\n".join(
-            f"$ {item.command}\nexit_code={item.exit_code}\n{item.output}" for item in self.results
-        )
+        return "\n\n".join(f"$ {item.command}\nexit_code={item.exit_code}\n{item.output}" for item in self.results)
 
 
 class SandboxRunner:

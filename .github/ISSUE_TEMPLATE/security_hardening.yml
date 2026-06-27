@@ -1,0 +1,29 @@
+name: Security hardening
+description: Track a security boundary or hardening task.
+title: "[Security] "
+labels: ["security"]
+body:
+  - type: textarea
+    id: boundary
+    attributes:
+      label: Boundary or threat
+      description: Which boundary, threat, or unsafe behavior is involved?
+    validations:
+      required: true
+  - type: textarea
+    id: proposed
+    attributes:
+      label: Proposed mitigation
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+

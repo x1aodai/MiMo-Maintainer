@@ -1,20 +1,55 @@
 from __future__ import annotations
 
 import json
-import os
 import re
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 TEXT_EXTENSIONS = {
-    ".py", ".js", ".jsx", ".ts", ".tsx", ".go", ".rs", ".java", ".kt", ".rb",
-    ".php", ".cs", ".cpp", ".c", ".h", ".hpp", ".md", ".toml", ".yaml", ".yml",
-    ".json", ".ini", ".cfg", ".txt", ".sh", ".sql", ".html", ".css",
+    ".py",
+    ".js",
+    ".jsx",
+    ".ts",
+    ".tsx",
+    ".go",
+    ".rs",
+    ".java",
+    ".kt",
+    ".rb",
+    ".php",
+    ".cs",
+    ".cpp",
+    ".c",
+    ".h",
+    ".hpp",
+    ".md",
+    ".toml",
+    ".yaml",
+    ".yml",
+    ".json",
+    ".ini",
+    ".cfg",
+    ".txt",
+    ".sh",
+    ".sql",
+    ".html",
+    ".css",
 }
 
 IGNORE_DIRS = {
-    ".git", "node_modules", ".next", "dist", "build", "target", ".venv", "venv",
-    "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".cache",
+    ".git",
+    "node_modules",
+    ".next",
+    "dist",
+    "build",
+    "target",
+    ".venv",
+    "venv",
+    "__pycache__",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".cache",
 }
 
 
@@ -67,9 +102,20 @@ class RepoAnalyzer:
 
     def _find_dependency_files(self, repo_path: Path) -> list[str]:
         names = [
-            "package.json", "pnpm-lock.yaml", "yarn.lock", "package-lock.json",
-            "pyproject.toml", "requirements.txt", "setup.py", "setup.cfg", "pytest.ini",
-            "go.mod", "Cargo.toml", "pom.xml", "build.gradle", "Gemfile",
+            "package.json",
+            "pnpm-lock.yaml",
+            "yarn.lock",
+            "package-lock.json",
+            "pyproject.toml",
+            "requirements.txt",
+            "setup.py",
+            "setup.cfg",
+            "pytest.ini",
+            "go.mod",
+            "Cargo.toml",
+            "pom.xml",
+            "build.gradle",
+            "Gemfile",
         ]
         return [name for name in names if (repo_path / name).exists()]
 
@@ -84,7 +130,14 @@ class RepoAnalyzer:
         if "Cargo.toml" in dependency_files:
             hints.add("rust")
 
-        ext_map = {".py": "python", ".ts": "typescript", ".tsx": "typescript", ".js": "javascript", ".go": "go", ".rs": "rust"}
+        ext_map = {
+            ".py": "python",
+            ".ts": "typescript",
+            ".tsx": "typescript",
+            ".js": "javascript",
+            ".go": "go",
+            ".rs": "rust",
+        }
         for path in repo_path.rglob("*"):
             if path.is_dir() or any(part in IGNORE_DIRS for part in path.parts):
                 continue
@@ -109,7 +162,9 @@ class RepoAnalyzer:
             return "pip"
         return None
 
-    def _infer_commands(self, repo_path: Path, package_manager: str | None) -> tuple[list[str], list[str], list[str], list[str]]:
+    def _infer_commands(
+        self, repo_path: Path, package_manager: str | None
+    ) -> tuple[list[str], list[str], list[str], list[str]]:
         install: list[str] = []
         tests: list[str] = []
         lint: list[str] = []
@@ -139,7 +194,9 @@ class RepoAnalyzer:
             install.append("python -m pip install -U pip && pip install -r requirements.txt")
         if (repo_path / "pyproject.toml").exists() and not (repo_path / "requirements.txt").exists():
             install.append("python -m pip install -U pip && pip install -e '.[test]' || pip install -e .")
-        if any((repo_path / name).exists() for name in ["pytest.ini", "pyproject.toml", "setup.cfg"]) or list(repo_path.glob("tests/test_*.py")):
+        if any((repo_path / name).exists() for name in ["pytest.ini", "pyproject.toml", "setup.cfg"]) or list(
+            repo_path.glob("tests/test_*.py")
+        ):
             tests.append("pytest -q")
         if (repo_path / "go.mod").exists():
             tests.append("go test ./...")
@@ -170,7 +227,9 @@ class RepoAnalyzer:
                 return path.read_text(encoding="utf-8", errors="ignore")[:max_chars]
         return None
 
-    def _select_context_files(self, repo_path: Path, issue_text: str, max_files: int = 16, max_chars_each: int = 12000) -> dict[str, str]:
+    def _select_context_files(
+        self, repo_path: Path, issue_text: str, max_files: int = 16, max_chars_each: int = 12000
+    ) -> dict[str, str]:
         keywords = self._keywords(issue_text)
         candidates: list[tuple[int, Path]] = []
         for path in repo_path.rglob("*"):

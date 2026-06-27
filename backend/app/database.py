@@ -1,5 +1,6 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+
 from .config import get_settings
 
 settings = get_settings()
@@ -23,4 +24,5 @@ def get_db():
 
 def init_db() -> None:
     from . import models  # noqa: F401
+
     Base.metadata.create_all(bind=engine)

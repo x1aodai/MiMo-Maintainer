@@ -1,7 +1,9 @@
 from datetime import datetime, timezone
 from enum import Enum
+
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from .database import Base
 
 
@@ -14,9 +16,12 @@ class TaskStatus(str, Enum):
     COLLECTING = "collecting"
     ANALYZING = "analyzing"
     CODING = "coding"
+    POLICY_CHECKING = "policy_checking"
     TESTING = "testing"
     RETRYING = "retrying"
+    AWAITING_HUMAN_APPROVAL = "awaiting_human_approval"
     PATCH_READY = "patch_ready"
+    PR_DRAFTED = "pr_drafted"
     PR_CREATED = "pr_created"
     FAILED = "failed"
     CANCELLED = "cancelled"

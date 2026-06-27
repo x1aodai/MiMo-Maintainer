@@ -1,10 +1,10 @@
-# Claude Code Context for MiMo Maintainer
+# Claude Code Context for Maintainer Workbench
 
 This project implements an automated maintainer agent:
 
 1. Collect open issues from a GitHub repository.
 2. Clone and analyze repository structure, dependency files and test commands.
-3. Ask MiMo / OpenAI-compatible coding model to generate a unified diff patch.
+3. Ask an OpenAI-compatible coding model to generate a unified diff patch.
 4. Run install/test/lint/build commands in Docker sandbox.
 5. On success, commit changes and optionally create a GitHub PR.
 
