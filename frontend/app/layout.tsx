@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'MiMo Maintainer',
-  description: 'Automated issue repair and PR generation agent'
+  title: 'Maintainer Workbench',
+  description: 'Security-first OSS maintainer workflow automation'
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

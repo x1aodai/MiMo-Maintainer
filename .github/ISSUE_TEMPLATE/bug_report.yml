@@ -1,0 +1,30 @@
+name: Bug report
+description: Report a reproducible problem in Maintainer Workbench.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Include commands, task IDs, and relevant logs after removing secrets.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: Security notes
+      description: Does this involve tokens, logs, generated patches, sandbox execution, or GitHub writes?

@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+
 from ..database import get_db
 from ..models import Issue, Repository
 from ..schemas import CollectResponse, IssueOut, RepositoryCollectRequest, RepositoryOut
@@ -37,9 +38,7 @@ def collect_issues(payload: RepositoryCollectRequest, db: Session = Depends(get_
     saved_issues: list[Issue] = []
     for item in issues:
         issue_number = int(item["number"])
-        existing = db.scalar(
-            select(Issue).where(Issue.repo_id == repo.id, Issue.github_issue_number == issue_number)
-        )
+        existing = db.scalar(select(Issue).where(Issue.repo_id == repo.id, Issue.github_issue_number == issue_number))
         labels = ",".join(label.get("name", "") for label in item.get("labels", []))
         if existing is None:
             existing = Issue(

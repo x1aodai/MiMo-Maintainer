@@ -3,8 +3,11 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+
 from sqlalchemy.orm import Session
+
 from ..models import Issue
+from ..security.patch_policy import PatchPolicy, PatchPolicyError, RiskReport
 from .git_ops import GitService
 from .llm_client import LLMClient
 from .prompt_builder import build_fix_prompt
@@ -19,6 +22,7 @@ class CodingAgent:
     def __init__(self) -> None:
         self.llm = LLMClient()
         self.git = GitService()
+        self.patch_policy = PatchPolicy()
 
     def generate_and_apply_patch(
         self,
@@ -35,7 +39,8 @@ class CodingAgent:
         patch_text = data.get("unified_diff") or data.get("patch") or ""
         if not patch_text.strip():
             raise AgentPatchError("LLM response did not include unified_diff")
-        self._validate_patch(patch_text)
+        risk_report = self._validate_patch(patch_text)
+        data["risk_report"] = risk_report.to_dict()
         self.git.apply_patch(repo_path, patch_text)
         return patch_text, data
 
@@ -52,9 +57,10 @@ class CodingAgent:
                 return json.loads(match.group(0))
             raise AgentPatchError("LLM response is not valid JSON")
 
-    def _validate_patch(self, patch_text: str) -> None:
-        # 轻量校验：禁止绝对路径与父目录逃逸。git apply 本身也会拒绝很多非法 patch。
-        for line in patch_text.splitlines():
-            if line.startswith(("+++ ", "--- ", "diff --git ")):
-                if "../" in line or line.startswith(("+++ /", "--- /")):
-                    raise AgentPatchError("Patch contains unsafe path traversal or absolute path")
+    def _validate_patch(self, patch_text: str) -> RiskReport:
+        try:
+            report = self.patch_policy.evaluate_patch(patch_text)
+            report.raise_if_blocked()
+            return report
+        except PatchPolicyError as exc:
+            raise AgentPatchError(f"Patch policy blocked generated patch: {exc}") from exc

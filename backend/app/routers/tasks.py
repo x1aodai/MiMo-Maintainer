@@ -1,12 +1,15 @@
 import json
+
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
+
 from ..config import get_settings
 from ..database import SessionLocal, get_db
 from ..models import Issue, MaintenanceTask, Repository, TaskLog
 from ..schemas import TaskCreateRequest, TaskDetailOut, TaskLogOut, TaskOut
+from ..security.authorization import AuthorizationGate
 from ..services.orchestrator import run_maintenance_task
 
 router = APIRouter(tags=["tasks"])
@@ -33,6 +36,10 @@ def create_task(
         raise HTTPException(status_code=404, detail="Repository not found")
     if not issue or issue.repo_id != repo.id:
         raise HTTPException(status_code=404, detail="Issue not found in repository")
+    try:
+        AuthorizationGate().ensure_authorized(repo.owner, repo.name)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
 
     task = MaintenanceTask(
         repo_id=repo.id,
@@ -61,11 +68,15 @@ def list_tasks(db: Session = Depends(get_db)) -> list[MaintenanceTask]:
 
 @router.get("/tasks/{task_id}", response_model=TaskDetailOut)
 def get_task(task_id: int, db: Session = Depends(get_db)) -> MaintenanceTask:
-    task = db.execute(
-        select(MaintenanceTask)
-        .where(MaintenanceTask.id == task_id)
-        .options(joinedload(MaintenanceTask.logs), joinedload(MaintenanceTask.call_logs))
-    ).unique().scalar_one_or_none()
+    task = (
+        db.execute(
+            select(MaintenanceTask)
+            .where(MaintenanceTask.id == task_id)
+            .options(joinedload(MaintenanceTask.logs), joinedload(MaintenanceTask.call_logs))
+        )
+        .unique()
+        .scalar_one_or_none()
+    )
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
     return task

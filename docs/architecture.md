@@ -7,8 +7,8 @@ flowchart LR
   API --> Q[Celery/BackgroundTasks]
   Q --> G[GitHub Client]
   Q --> R[Repo Analyzer]
-  Q --> A[MiMo Coding Agent]
-  A --> L[MiMo/LiteLLM/OpenAI-compatible API]
+  Q --> A[Maintainer Coding Agent]
+  A --> L[OpenAI-compatible API]
   Q --> S[Docker Sandbox Test Runner]
   Q --> PR[GitHub PR Generator]
   Q --> DB
@@ -28,6 +28,6 @@ flowchart LR
 ## Key extension points
 
 - `services/repo_analyzer.py`: improve file selection with embeddings or AST.
-- `services/llm_client.py`: integrate native MiMo API or other model providers.
+- `services/llm_client.py`: integrate OpenAI-compatible model providers.
 - `services/sandbox.py`: add stronger isolation, seccomp, network controls.
 - `worker/tasks.py`: scale workers horizontally.

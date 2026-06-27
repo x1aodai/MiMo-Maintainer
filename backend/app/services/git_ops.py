@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import subprocess
 from pathlib import Path
+
 from ..config import get_settings
 
 
@@ -71,7 +72,7 @@ class GitService:
         for line in output.splitlines():
             if not line.strip():
                 continue
-            # Porcelain v1: XY <path> 或 XY <old> -> <new>
+            # Porcelain v1: XY <path> or XY <old> -> <new>
             raw = line[3:]
             if " -> " in raw:
                 raw = raw.split(" -> ", 1)[1]
@@ -80,10 +81,10 @@ class GitService:
 
     def _commit_env(self) -> dict[str, str]:
         return {
-            "GIT_AUTHOR_NAME": "MiMo Maintainer",
-            "GIT_AUTHOR_EMAIL": "mimo-maintainer@example.local",
-            "GIT_COMMITTER_NAME": "MiMo Maintainer",
-            "GIT_COMMITTER_EMAIL": "mimo-maintainer@example.local",
+            "GIT_AUTHOR_NAME": "Maintainer Workbench",
+            "GIT_AUTHOR_EMAIL": "maintainer-workbench@example.local",
+            "GIT_COMMITTER_NAME": "Maintainer Workbench",
+            "GIT_COMMITTER_EMAIL": "maintainer-workbench@example.local",
         }
 
     def commit_paths(self, repo_path: Path, paths: list[str], message: str) -> str:

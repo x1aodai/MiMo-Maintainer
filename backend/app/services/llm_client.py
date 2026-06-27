@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass
+
 import httpx
 from sqlalchemy.orm import Session
+
 from ..config import get_settings
 from ..models import LLMCallLog, MaintenanceTask
+from ..security.secret_redactor import SecretRedactor
 
 
 @dataclass
@@ -21,15 +24,19 @@ class LLMResponse:
 class LLMClient:
     """OpenAI-compatible Chat Completions client.
 
-    可直接对接 LiteLLM Proxy、OpenAI-compatible MiMo endpoint、OpenRouter、vLLM 等。
+    The default posture is OpenAI-first and provider-agnostic. Compatible
+    gateways such as LiteLLM can still be used by changing environment values.
     """
 
     def __init__(self) -> None:
         self.settings = get_settings()
+        self.redactor = SecretRedactor()
 
-    def chat(self, messages: list[dict[str, str]], task_id: int | None = None, db: Session | None = None) -> LLMResponse:
+    def chat(
+        self, messages: list[dict[str, str]], task_id: int | None = None, db: Session | None = None
+    ) -> LLMResponse:
         if not self.settings.llm_api_base_url or not self.settings.llm_api_key:
-            raise RuntimeError("LLM_API_BASE_URL and LLM_API_KEY are required before running MiMo Coding Agent")
+            raise RuntimeError("LLM_API_BASE_URL and LLM_API_KEY are required before running the coding agent")
 
         url = self.settings.llm_api_base_url.rstrip("/") + "/chat/completions"
         payload = {
@@ -66,8 +73,8 @@ class LLMClient:
                     prompt_tokens=result.prompt_tokens,
                     completion_tokens=result.completion_tokens,
                     elapsed_ms=result.elapsed_ms,
-                    request_preview=str(messages)[0:4000],
-                    response_preview=result.content[0:4000],
+                    request_preview=self.redactor.redact(str(messages), max_length=4000),
+                    response_preview=self.redactor.redact(result.content, max_length=4000),
                 )
             )
             task = db.get(MaintenanceTask, task_id)

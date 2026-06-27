@@ -74,15 +74,15 @@ export default function HomePage() {
     <main className="page">
       <section className="hero">
         <div>
-          <p className="eyebrow">MiMo Maintainer</p>
-          <h1>自动修复 GitHub Issue，并生成 Patch / PR</h1>
-          <p className="subtitle">Issue Collector · Repo Analyzer · MiMo Coding Agent · Docker Test Runner · PR Dashboard</p>
+          <p className="eyebrow">Maintainer Workbench</p>
+          <h1>Prepare auditable patches for authorized OSS repositories</h1>
+          <p className="subtitle">Issue collector / repo analyzer / coding agent / Docker sandbox / PR artifact dashboard</p>
         </div>
       </section>
 
       <section className="panel grid two">
         <div>
-          <h2>1. 输入仓库地址</h2>
+          <h2>1. Enter a repository URL</h2>
           <label className="label">GitHub Repository URL</label>
           <div className="row">
             <input
@@ -90,18 +90,18 @@ export default function HomePage() {
               onChange={(event) => setRepoUrl(event.target.value)}
               placeholder="https://github.com/owner/repo"
             />
-            <button onClick={handleCollect} disabled={loading || !repoUrl}>拉取 Issues</button>
+            <button onClick={handleCollect} disabled={loading || !repoUrl}>Collect issues</button>
           </div>
           {repo && (
             <p className="muted">
-              当前仓库：<strong>{repo.owner}/{repo.name}</strong> · 默认分支：{repo.default_branch || 'unknown'}
-              <button className="linkButton" onClick={reloadIssues}>刷新 issue 列表</button>
+              Current repo: <strong>{repo.owner}/{repo.name}</strong> / Default branch: {repo.default_branch || 'unknown'}
+              <button className="linkButton" onClick={reloadIssues}>Refresh issues</button>
             </p>
           )}
         </div>
 
         <div>
-          <h2>2. 选择 Issue 并运行 Agent</h2>
+          <h2>2. Select an issue and run a task</h2>
           <label className="label">Open Issues</label>
           <select value={selectedIssueId ?? ''} onChange={(event) => setSelectedIssueId(Number(event.target.value))}>
             {issues.map((issue) => (
@@ -110,16 +110,16 @@ export default function HomePage() {
           </select>
           <label className="checkbox">
             <input type="checkbox" checked={createPr} onChange={(event) => setCreatePr(event.target.checked)} />
-            测试通过后尝试创建 PR（需要后端开启 GITHUB_WRITE_ENABLED）
+            Try to create a PR after validation passes. Requires backend `GITHUB_WRITE_ENABLED=true`.
           </label>
-          <label className="label">Override Commands（可选，每行一条）</label>
+          <label className="label">Override commands (optional, one per line)</label>
           <textarea
             rows={4}
             value={overrideCommands}
             onChange={(event) => setOverrideCommands(event.target.value)}
             placeholder={'pytest -q\nnpm run lint'}
           />
-          <button onClick={handleRunAgent} disabled={loading || !repo || !selectedIssueId}>启动 MiMo Coding Agent</button>
+          <button onClick={handleRunAgent} disabled={loading || !repo || !selectedIssueId}>Run maintainer task</button>
         </div>
       </section>
 
@@ -127,21 +127,21 @@ export default function HomePage() {
 
       {currentIssue && (
         <section className="panel">
-          <h2>Issue 详情</h2>
+          <h2>Issue details</h2>
           <h3>#{currentIssue.github_issue_number} {currentIssue.title}</h3>
-          <p className="muted">Labels: {currentIssue.labels || 'none'} · <a href={currentIssue.html_url ?? '#'} target="_blank">GitHub 链接</a></p>
+          <p className="muted">Labels: {currentIssue.labels || 'none'} / <a href={currentIssue.html_url ?? '#'} target="_blank">GitHub link</a></p>
           <pre className="issueBody">{currentIssue.body || '(empty)'}</pre>
         </section>
       )}
 
       <section className="panel">
         <div className="sectionHeader">
-          <h2>任务 Dashboard</h2>
-          <button onClick={refreshTasks}>刷新</button>
+          <h2>Task dashboard</h2>
+          <button onClick={refreshTasks}>Refresh</button>
         </div>
         <div className="taskGrid">
           {tasks.map((task) => <TaskCard key={task.id} task={task} />)}
-          {tasks.length === 0 && <p className="muted">暂无任务</p>}
+          {tasks.length === 0 && <p className="muted">No tasks yet</p>}
         </div>
       </section>
     </main>
